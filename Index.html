@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Generatore team SUPER ALBI WOD</title>
+<link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet" />
+<style>
+  body {
+    background: #f4f6fc;
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+  }
+  h1 {
+    margin-top: 30px;
+    color: #3f51b5;
+    letter-spacing: 1px;
+  }
+  .container {
+    background: #fff;
+    margin-top: 30px;
+    padding: 32px 24px 24px 24px;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px 0 rgba(63,81,181,0.16);
+    width: 90%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  label {
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 3px;
+    display: block;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 8px;
+    border: 1px solid #cfd8dc;
+    border-radius: 5px;
+    font-size: 1em;
+    outline: none;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .btn {
+    width: 100%;
+    padding: 11px;
+    background: #3f51b5;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1em;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: background 0.2s;
+  }
+  .btn:hover {
+    background: #283593;
+  }
+  .loading {
+    font-style: italic;
+    color: #556cd6;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 18px;
+    font-size: 1.1em;
+    user-select: none;
+  }
+  .teams-section {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+  .team-card {
+    background: #e8eaf6;
+    padding: 16px 18px 18px 18px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px 0 rgba(63,81,181,0.09);
+    min-width: 120px;
+    flex: 1 1 120px;
+  }
+  .team-title {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #3f51b5;
+    margin-bottom: 7px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .team-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+  }
+  .team-list li {
+    background: #fff;
+    margin-bottom: 7px;
+    font-size: 1em;
+    color: #222;
+    border-radius: 5px;
+    padding: 7px 0;
+    text-align: center;
+    box-shadow: 0 1px 4px 0 rgba(63,81,181,0.08);
+  }
+  .highlight-shadow {
+    box-shadow: 0 0 10px 4px #3751ff;
+  }
+  @media(max-width: 600px) {
+    body {
+      padding: 10px;
+    }
+    .teams-section {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+</style>
+</head>
+<body>
+<h1>Team SUPER ALBI WOD</h1>
+<div class="container">
+  <form id="namesForm" autocomplete="off">
+    <label>Inserisci i nomi dei 7 partecipanti:</label>
+    <input name="nome" type="text" placeholder="Nome 1" required />
+    <input name="nome" type="text" placeholder="Nome 2" required />
+    <input name="nome" type="text" placeholder="Nome 3" required />
+    <input name="nome" type="text" placeholder="Nome 4" required />
+    <input name="nome" type="text" placeholder="Nome 5" required />
+    <input name="nome" type="text" placeholder="Nome 6" required />
+    <input name="nome" type="text" placeholder="Nome 7" required />
+    <button class="btn" type="submit">Crea squadre!</button>
+  </form>
+</div>
+<div class="loading" id="loading" style="display:none;">Creazione squadre...</div>
+<div class="teams-section" id="teams"></div>
+
+<script>
+  function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+  document.getElementById('namesForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    const inputFields = document.querySelectorAll('input[name="nome"]');
+    const names = Array.from(inputFields).map(x => x.value.trim()).filter(x => x.length > 0);
+    if (names.length !== 7) {
+      alert('Inserisci esattamente 7 nomi!');
+      return;
+    }
+    const loading = document.getElementById('loading');
+    const teamsContainer = document.getElementById('teams');
+    teamsContainer.innerHTML = '';
+    loading.style.display = 'block';
+
+    setTimeout(() => {
+      shuffleArray(names);
+      const teams = [
+        names.slice(0, 2),
+        names.slice(2, 4),
+        names.slice(4, 7),
+      ];
+
+      loading.style.display = 'none';
+      teamsContainer.innerHTML = '';
+
+      teams.forEach((team, idx) => {
+        const teamCard = document.createElement('div');
+        teamCard.className = 'team-card';
+        const name = ['Squadra A', 'Squadra B', 'Squadra C'][idx];
+        teamCard.innerHTML = `<div class="team-title">${name}</div>`;
+        const ul = document.createElement('ul');
+        ul.className = 'team-list';
+
+        team.forEach((person, i) => {
+          const li = document.createElement('li');
+          li.textContent = person;
+          // Se è la terza persona del gruppo da 3, aggiungi bordo ombreggiato
+          if (idx === 2 && i === 2) {
+            li.classList.add('highlight-shadow');
+          }
+          ul.appendChild(li);
+        });
+        teamCard.appendChild(ul);
+        teamsContainer.appendChild(teamCard);
+      });
+    }, 1800);
+  });
+</script>
+</body>
+</html>
